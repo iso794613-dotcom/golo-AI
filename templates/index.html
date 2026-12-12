@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golo AI</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .kutu { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 14px; padding: 18px; }
+    #sohbet { height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: #0f172a; border-radius: 10px; margin-bottom: 14px; }
+    .mesaj { padding: 10px 14px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; }
+    .kullanici { background: #2563eb; align-self: flex-end; }
+    .bot { background: #334155; align-self: flex-start; }
+    .form-alani { display: flex; gap: 8px; }
+    input { flex: 1; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
+    button { padding: 11px 18px; border-radius: 8px; border: none; background: #10b981; color: #fff; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="kutu">
+    <h2>Golo AI</h2>
+    <div id="sohbet">
+      <div class="mesaj bot">Selam! Ben Golo AI. Sana nasıl yardımcı olabilirim?</div>
+    </div>
+    <div class="form-alani">
+      <input id="mesaj-kutusu" type="text" placeholder="Mesajını yaz..." onkeydown="if (event.key === 'Enter') mesajGonder()" />
+      <button onclick="mesajGonder()">Gönder</button>
+    </div>
+  </div>
+  <script>
+    async function mesajGonder() {
+      const kutu = document.getElementById("mesaj-kutusu");
+      const sohbet = document.getElementById("sohbet");
+      const metin = kutu.value.trim();
+      if (!metin) return;
+
+      sohbet.innerHTML += `<div class="mesaj kullanici">${metin}</div>`;
+      kutu.value = "";
+      sohbet.scrollTop = sohbet.scrollHeight;
+
+      const bekleyen = document.createElement("div");
+      bekleyen.className = "mesaj bot";
+      bekleyen.textContent = "Golo AI yazıyor...";
+      sohbet.appendChild(bekleyen);
+      sohbet.scrollTop = sohbet.scrollHeight;
+
+      const yanit = await fetch("/sor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ soru: metin })
+      });
+      const veri = await yanit.json();
+      bekleyen.textContent = veri.cevap || "Cevap alınamadı.";
+      sohbet.scrollTop = sohbet.scrollHeight;
+    }
+  </script>
+</body>
+</html>
